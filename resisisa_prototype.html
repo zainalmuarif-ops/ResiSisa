@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ResiSisa · Prototipe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: bingkai aplikasi mobile, satu aplikasi per peran, data bersama antar peran. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#F4F6F5; --ink:#17231E; --muted:#5E6E66; --line:#E1E7E3; --outer:#EDF1EE;
+  --brand:#173B33; --good:#2F7D57; --good-soft:#DDF0E5; --warn:#A8620A; --warn-soft:#FBEBCD; --bad:#B53A29; --bad-soft:#F7DDD7;
+  --sppg:#B27A33; --sppg-soft:#F8EEDD; --sup:#4F7C84; --sup-soft:#E1EDEF; --buy:#5F7F3C; --buy-soft:#E8EFDD;
+  --bgn:#963B6B; --bgn-soft:#F4E1EB; --pub:#8A4DAA; --pub-soft:#F1E4F7; --new:#B97A08; --new-soft:#FBEFD5;
+  --onrc:#FFFFFF; --fh:'Space Grotesk','Inter',system-ui,sans-serif; --fb:'Inter',system-ui,sans-serif; color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0E1714; --surface:#16231F; --surface2:#1B2A25; --ink:#E5EEE9; --muted:#97ABA2; --line:#2A3B34; --outer:#070D0B;
+  --brand:#BFE3D2; --good:#58C08C; --good-soft:#1B3A2C; --warn:#E6A63C; --warn-soft:#3A2D12; --bad:#EE7F6D; --bad-soft:#3D1F1A;
+  --sppg:#E3B04F; --sppg-soft:#3A2E13; --sup:#7FB1B9; --sup-soft:#17303A; --buy:#A9CB7B; --buy-soft:#25301A;
+  --bgn:#E07BB0; --bgn-soft:#40182E; --pub:#D79BEF; --pub-soft:#35203F; --new:#E7AE45; --new-soft:#3A2D12; --onrc:#0E1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--outer);color:var(--ink);font:14px/1.5 var(--fb);margin:0}
+h1,h2,h3{font-family:var(--fh);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:18px} h3{font-size:15px}
+.app{--rc:var(--brand);display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+.app[data-r="sppg"]{--rc:var(--sppg)} .app[data-r="sup"]{--rc:var(--sup)} .app[data-r="buy"]{--rc:var(--buy)} .app[data-r="bgn"]{--rc:var(--bgn)} .app[data-r="pub"]{--rc:var(--pub)}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.brand{font:700 17px var(--fh);color:var(--brand);line-height:1.15} .brand small{display:block;font:500 11px var(--fb);color:var(--muted)}
+.ub{display:flex;align-items:center;gap:6px}
+.ic{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#view{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-left,0px)) 24px}
+#tabbar{display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.tb{flex:1;appearance:none;border:0;border-top:3px solid transparent;margin-top:-1px;background:none;color:var(--muted);font:500 12px var(--fb);padding:11px 2px 13px;cursor:pointer}
+.tb[aria-current="true"]{color:var(--rc);border-top-color:var(--rc);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.rhead{background:var(--rc);color:var(--onrc);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.rhead b{display:block;font:700 18px var(--fh)} .rhead span{font-size:13px;opacity:.92}
+.eyebrow{font:600 11px var(--fb);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;margin-bottom:10px}
+.card>h3{margin-bottom:8px}
+.card.new{border-color:var(--new);box-shadow:0 0 0 1px var(--new) inset}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi b{display:block;font:700 clamp(18px,5vw,24px)/1.2 var(--fh);margin-top:2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kpi em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.new{background:var(--new-soft);color:var(--new)}
+.btn{appearance:none;border:0;background:var(--rc);color:var(--onrc);font:600 13px var(--fb);padding:9px 16px;border-radius:9px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:12px} .btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted)} .sm{font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row.top{align-items:flex-start}
+.item{padding:10px 0;border-bottom:1px solid var(--line)} .item:last-child{border-bottom:0;padding-bottom:0} .item:first-child{padding-top:0}
+select,input[type=number],input[type=text],input[type=password]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+input[type=number]{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=text],input[type=password],select.full{width:100%}
+label.lb{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+.isi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;min-height:38px}
+.isi>span{font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{appearance:none;border:0;background:var(--surface);color:var(--ink);padding:6px 13px;font:500 12.5px var(--fb);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--rc);color:var(--onrc)}
+.seg.bad button[aria-pressed="true"].pos,.seg.bad button[aria-pressed="true"].y{background:var(--bad);color:#fff}
+.stp{display:inline-flex;align-items:center;gap:6px}
+.stp button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:30px;height:30px;border-radius:8px;font:600 15px var(--fb);cursor:pointer;padding:0}
+.rng{display:grid;grid-template-columns:84px 1fr 30px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+input[type=range]{width:100%;accent-color:var(--rc)}
+.res{border-radius:12px;padding:12px 14px;margin-top:10px} .res b{display:block;font:700 15px var(--fh);margin-bottom:2px}
+.res.good{background:var(--good-soft)} .res.good b{color:var(--good)} .res.warn{background:var(--warn-soft)} .res.warn b{color:var(--warn)} .res.bad{background:var(--bad-soft)} .res.bad b{color:var(--bad)}
+.note{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.note.good{background:var(--good-soft)} .note.warn{background:var(--warn-soft)}
+.bars{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:minmax(78px,118px) 1fr 74px;gap:8px;align-items:center;font-size:12.5px}
+.bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;position:relative;display:flex}
+.bt i{display:block;height:100%;background:var(--rc)} .bt i.s{background:var(--rc);opacity:.35}
+.bt i.g{background:var(--good)} .bt i.w{background:var(--warn)} .bt i.b{background:var(--bad)}
+.bv{text-align:right;font-variant-numeric:tabular-nums}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+.t th{font:600 10.5px var(--fb);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.t td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top} .t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.alloc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+.alloc:first-of-type{border-top:0}
+.tl{position:relative;margin:4px 0 0 7px;padding-left:18px;border-left:2px solid var(--line)}
+.tl>div{position:relative;padding-bottom:13px;font-size:13px}
+.tl>div::before{content:"";position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted));border:2px solid var(--bg)}
+.tl small{display:block;color:var(--muted);font-size:11.5px}
+.tl .a-sup{--c:var(--sup)} .tl .a-sppg{--c:var(--sppg)} .tl .a-buy{--c:var(--buy)} .tl .a-loop{--c:var(--new)} .tl .a-bgn{--c:var(--bgn)}
+.qr{width:112px;height:112px;border-radius:8px;border:1px solid var(--line);flex:none;background:#fff}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 14px}
+.role{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;border-top:4px solid var(--rc);min-width:0}
+.role b{display:block;font:600 14px var(--fh)} .role span{font-size:12px;color:var(--muted)}
+.role[data-role="sppg"]{--rc:var(--sppg)} .role[data-role="sup"]{--rc:var(--sup)} .role[data-role="buy"]{--rc:var(--buy)} .role[data-role="bgn"]{--rc:var(--bgn)} .role[data-role="pub"]{--rc:var(--pub);grid-column:span 2}
+.role[aria-selected="true"]{box-shadow:0 0 0 1px var(--rc) inset;background:var(--surface2)}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+details ol{margin:8px 0 0;padding-left:20px;font-size:13px} details li{margin-bottom:5px}
+.flag{display:inline-block;font-size:12px;background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:99px;font-weight:600}
+.foot{text-align:center;margin-top:18px;display:grid;gap:6px;justify-items:center;font-size:11.5px;color:var(--muted)}
+#toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--brand);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;width:max-content;max-width:88%}
+#toast.show{opacity:1}
+#splash{position:absolute;inset:0;z-index:40;background:#173B33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+#splash h1{font-size:26px;letter-spacing:-.02em} #splash p{margin:0;opacity:.8;font-size:13px}
+#splash svg{width:84px;height:84px;animation:spin 6s linear infinite}
+#splash .skip{position:absolute;top:14px;right:14px;appearance:none;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;padding:6px 12px;border-radius:99px;font:500 12px var(--fb);cursor:pointer}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#splash svg{animation:none}#toast{transition:none}}
+[hidden]{display:none!important}
+@media (min-width:520px){body{padding:16px 0}.app{border-radius:30px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.14);max-height:900px}}
+</style></head>
+<body>
+<div class="app" id="app" data-r="sppg">
+  <header class="hdr"><div class="brand">ResiSisa<small>Resi digital sisa dapur</small></div><div class="ub" id="userbar"></div></header>
+  <main id="view"></main>
+  <nav id="tabbar" hidden aria-label="Menu utama"></nav>
+  <div id="splash"><button class="skip" id="skip" type="button">Lewati</button>
+    <svg viewBox="0 0 64 64" fill="none" stroke="#7FE0C2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 30a20 20 0 0 1 34-12"/><path d="M46 8v10H36"/><path d="M52 34a20 20 0 0 1-34 12"/><path d="M18 56V46h10"/></svg>
+    <h1>ResiSisa</h1><p>Setiap kilogram sisa punya resi · prototipe</p></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ============ util ============ */
+const $=s=>document.querySelector(s);
+const fmt=(n,d=0)=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rp=n=>(n<0?'−Rp':'Rp')+fmt(Math.abs(Math.round(n)));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`;
+const kpi=(l,v,s='')=>`<div class="kpi"><small>${l}</small><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
+const rhead=(t,s)=>`<div class="rhead"><b>${t}</b><span>${s}</span></div>`;
+const bar=(l,pct,txt,cls='',sched=0)=>`<div class="brow"><span class="bl">${l}</span><div class="bt"><i class="${cls}" style="width:${Math.max(0,Math.min(100,pct))}%"></i>${sched?`<i class="s" style="width:${Math.min(100-Math.min(100,pct),sched)}%"></i>`:''}</div><span class="bv">${txt}</span></div>`;
+const seg=(opts,cur,act,extra='')=>`<div class="seg ${extra}">`+opts.map(([v,l])=>`<button type="button" class="${v}" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')+`</div>`;
+
+/* ============ parameter (asumsi ilustratif, ditetapkan saat pilot) ============ */
+const COST_KM=2500;   // Rp per km per jemput
+const R_LOCAL=30;     // km, batas pasokan lokal
+const EF={konsumsi:0,kaldu:.50,silase:.40,bsf:.45,kompos:.35,jelantah:1.8,daurulang:1.2}; // kg CO2e dihindari per kg (asumsi)
+const RANK={konsumsi:0,kaldu:1,silase:2,bsf:3,kompos:4,jelantah:5,daurulang:5};
+const TYPE_LABEL={konsumsi:'Konsumsi',kaldu:'Olah ulang',silase:'Silase/pakan',bsf:'BSF',kompos:'Kompos',jelantah:'Jelantah',daurulang:'Daur ulang'};
+const BUYERS=[
+ {id:'kdn',type:'konsumsi',nama:'Dibagikan segera (perlu izin BGN)',p:8000,cap:12,d:0,inhouse:1},
+ {id:'kld',type:'kaldu',nama:'Olah ulang kaldu dapur',p:2500,cap:6,d:0,inhouse:1},
+ {id:'sil',type:'silase',nama:'Pengolah Silase Mina Jaya',p:1500,cap:25,d:9},
+ {id:'bsf1',type:'bsf',nama:'Kelompok Maggot Gunung Anyar',p:300,cap:45,d:4},
+ {id:'bsf2',type:'bsf',nama:'Bank Sampah Maggot Rungkut',p:250,cap:30,d:7},
+ {id:'kmp',type:'kompos',nama:'Bank Sampah Kompos Wonorejo',p:100,cap:80,d:6},
+ {id:'jlt',type:'jelantah',nama:'Pengepul Jelantah Lestari',p:6000,cap:20,d:8},
+ {id:'kms',type:'daurulang',nama:'Pendaur Ulang Kemasan Mitra',p:2000,cap:25,d:11}];
+/* Mode fokus: hanya alur inti Digital Circular Economy yang ditampilkan. Fitur lain tetap ada di kode untuk tahap pengembangan. */
+const FOKUS=true;
+const AMBANG=5; /* batas selisih timbangan (%), sementara sampai uji susut skala kg selesai */
+const CORE=['ikan','persiapan','piring'];
+const NOTROUTE={lebih:'Dicatat saja. Pembagian kelebihan masak mengikuti SOP dan izin BGN, tidak dirutekan mesin.',jelantah:'Dicatat saja. Diteruskan ke pengepul jelantah yang sudah bermitra.',kemasan:'Dicatat saja. Diteruskan ke mitra daur ulang yang sudah ada.'};
+const BUYER_LOGIN=FOKUS?['bsf1','bsf2','sil','kmp']:['bsf1','bsf2','sil','kmp','jlt','kms'];
+const BUY=id=>BUYERS.find(b=>b.id===id);
+const ORDER=['lebih','ikan','persiapan','piring','jelantah','kemasan'];
+const SNAME={lebih:'Kelebihan masak',ikan:'Hasil samping ikan',persiapan:'Sisa persiapan sayur/buah',piring:'Sisa piring',jelantah:'Jelantah',kemasan:'Kemasan'};
+const SKET={lebih:'belum tersaji',ikan:'kepala, tulang, jeroan',persiapan:'kulit, batang, potongan',piring:'dari piring siswa, ditimbang di dapur',jelantah:'minyak goreng bekas',kemasan:'plastik, kardus, kaleng'};
+const BASE={W:{lebih:42,ikan:96,persiapan:310,piring:880,jelantah:64,kemasan:118},A:{lebih:36,ikan:84,persiapan:262,piring:560,jelantah:60,kemasan:92},
+  route:{lebih:'konsumsi',ikan:'silase',persiapan:'bsf',piring:'bsf',jelantah:'jelantah',kemasan:'daurulang'},in:5200,inLocal:.75};
+const SHARE={all:1,ga1:.4,ru2:.33,ru3:.27};
+const SPPG_NAME={all:'Semua SPPG (3)',ga1:'SPPG Gunung Anyar 1',ru2:'SPPG Rungkut 2',ru3:'SPPG Wonorejo 1'};
+const ROLES_ALL=[['sppg','Dapur SPPG','Terima · Pilah · Bursa'],['sup','Pemasok KDMP','Paspor batch · Skor'],['buy',FOKUS?'Pengolah sisa':'Pembeli sisa','Jemput · Produk'],['bgn',FOKUS?'Pengawas DLH':'Pengawas DLH/BGN','Dasbor · Telusur · Laporan'],['pub','Publik','Ringkasan · Telusur']];
+const ROLES=FOKUS?ROLES_ALL.filter(x=>['sppg','buy','bgn'].includes(x[0])):ROLES_ALL;
+const ACC=[{r:'sppg',u:'dapur.ga1',n:'Kepala dapur SPPG Gunung Anyar 1'},{r:'sup',u:'kdmp.ga',n:'KDMP Gunung Anyar (agregator)'},{r:'buy',u:'pengolah',n:'Pilih identitas pengolah di dalam aplikasi'},{r:'bgn',u:'dlh.sby',n:'Pengawas DLH wilayah'},{r:'pub',u:'publik',n:'Pengunjung umum'}];
+const TABS={sppg:FOKUS?[['terima','Terima'],['pilah','Pilah'],['bursa','Bursa']]:[['terima','Terima'],['pilah','Pilah'],['bursa','Bursa'],['neraca','Neraca']],sup:[['batch','Batch'],['skor','Skor'],['kembali','Kembali']],buy:FOKUS?[['jemput','Jemput'],['produk','Produk']]:[['pesan','Pesanan'],['jemput','Jemput'],['produk','Produk']],bgn:[['dasbor','Dasbor'],['telusur','Telusur'],['laporan','Laporan']],pub:[['ringkas','Ringkasan'],['telusur','Telusur']]};
+const KOM=[['Ikan bandeng','ikan','BDG'],['Ikan lele','ikan','LEL'],['Ikan nila','ikan','NIL'],['Bayam','sayur','BYM'],['Wortel','sayur','WRT'],['Beras','kering','BRS']];
+const ASAL=[['Tambak Sidoarjo',28],['Pembudidaya Wonorejo, Surabaya',9],['Kebun Gunung Anyar',4],['Pelabuhan perikanan luar kabupaten',160]];
+const CRIT={ikan:['Mata','Insang','Lendir','Daging','Bau','Tekstur'],sayur:['Kesegaran','Warna','Kebersihan','Kerusakan'],kering:['Kebersihan','Bau','Jamur/kutu','Kemasan']};
+
+/* ============ state ============ */
+let S,ST,B,R,ALLOC,LOTS,KAR,CRED,PUBCAM,RESI_N=0;
+function seedBatches(){const all=seedAll();return FOKUS?dicatatDapur(all):all;}
+function dicatatDapur(all){const nota={'BCH-1202-BDG-01':'SJ-0201','BCH-1201-LEL-03':'SJ-0187','BCH-1118-LEL-01':'SJ-0142'},jam={'BCH-1202-BDG-01':'2 Des 06.40','BCH-1201-LEL-03':'1 Des 06.50','BCH-1118-LEL-01':'18 Nov 06.45'};
+ return all.filter(b=>b.id!=='BCH-1202-BYM-02').map(b=>{b.status='diterima';const rest=b.ev.filter(e=>e.a!=='sup'&&!e.x.startsWith('QC terima'));rest.forEach(e=>e.x=e.x.replace(', ditawarkan ke pemasok',''));
+  b.ev=[{t:jam[b.id],a:'sppg',x:catatTeks(b.kg,b.kom,b.asal,nota[b.id]),pub:1},...rest];return b;});}
+function catatTeks(kg,kom,asal,nota){return `Dicatat dapur SPPG saat bahan datang: ${kg} kg ${kom.toLowerCase()}, asal ${asal}${nota?', nota '+nota:''}`;}
+function seedAll(){return [
+ {id:'BCH-1202-BDG-01',kom:'Ikan bandeng',jenis:'ikan',asal:'Tambak Sidoarjo',jarak:28,kg:90,suhu:3,es:60,tgl:'2 Des 05.10',status:'dikirim',data:true,
+  ev:[{t:'2 Des 05.10',a:'sup',x:'Panen dan diberi es: 90 kg, es 60 kg',pub:1},{t:'2 Des 06.40',a:'sup',x:'Agregasi KDMP Gunung Anyar, suhu pusat 3 °C, surat jalan SJ-0201'}]},
+ {id:'BCH-1202-BYM-02',kom:'Bayam',jenis:'sayur',asal:'Kebun Gunung Anyar',jarak:4,kg:120,suhu:null,es:0,tgl:'2 Des 05.30',status:'dikirim',data:true,
+  ev:[{t:'2 Des 05.30',a:'sup',x:'Panen: 120 kg bayam',pub:1},{t:'2 Des 06.50',a:'sup',x:'Agregasi KDMP, surat jalan SJ-0202'}]},
+ {id:'BCH-1201-LEL-03',kom:'Ikan lele',jenis:'ikan',asal:'Pembudidaya Wonorejo, Surabaya',jarak:9,kg:60,suhu:4,es:40,tgl:'1 Des 04.40',status:'diterima',data:true,qc:{skor:7.8},
+  ev:[{t:'1 Des 04.40',a:'sup',x:'Panen: 60 kg lele, es 40 kg',pub:1},{t:'1 Des 06.15',a:'sup',x:'Agregasi KDMP, suhu pusat 4 °C, SJ-0187'},{t:'1 Des 07.05',a:'sppg',x:'QC terima SPPG: organoleptik 7,8 dari 9, formalin negatif, diterima',pub:1,p:'Lolos pemeriksaan mutu di dapur SPPG'},{t:'1 Des 10.30',a:'sppg',x:'Disajikan sebagai menu lele goreng, 2.974 porsi',pub:1},{t:'1 Des 12.40',a:'sppg',x:'Hasil samping 6,5 kg dikirim ke pengolah silase; sisa piring bagian ikan 4,1 kg ke BSF',pub:1},{t:'1 Des 15.20',a:'buy',x:'Serah terima ditimbang: 10,5 kg, selisih dengan timbangan dapur 1,5%'}]},
+ {id:'BCH-1118-LEL-01',kom:'Ikan lele',jenis:'ikan',asal:'Pembudidaya Wonorejo, Surabaya',jarak:9,kg:70,suhu:4,es:45,tgl:'18 Nov 04.30',status:'diterima',data:true,qc:{skor:8.1},
+  ev:[{t:'18 Nov 04.30',a:'sup',x:'Panen: 70 kg lele',pub:1},{t:'18 Nov 07.00',a:'sppg',x:'QC terima: organoleptik 8,1 dari 9, diterima',pub:1,p:'Lolos pemeriksaan mutu di dapur SPPG'},{t:'18 Nov 10.30',a:'sppg',x:'Disajikan; sisa piring dan hasil samping 12,2 kg dikumpulkan',pub:1},{t:'18 Nov 15.00',a:'buy',x:'Resi RS-1118-004: diserahkan ke Kelompok Maggot Gunung Anyar, ditimbang 12,0 kg',pub:1,p:'Resi RS-1118-004: sisa 12,0 kg diserahkan ke kelompok pengolah maggot'},{t:'2 Des 08.00',a:'buy',x:'Lot LOT-BSF-1118-A: maggot 38 kg siap, ditawarkan ke pemasok',pub:1}]}];}
+function seedStreams(){return {
+ lebih:{kg:9,jam:1.5,suhu:62,kont:0,haz:false,rej:0},
+ ikan:{kg:15,jam:2.5,suhu:4,kont:0,haz:false,rej:0},
+ persiapan:{kg:26,jam:2,suhu:6,kont:1,haz:false,rej:0},
+ piring:{kg:64,jam:1,suhu:30,kont:3,haz:false,rej:0,scan:62.4},
+ jelantah:{kg:7,jam:0,suhu:35,kont:0,haz:false,rej:0},
+ kemasan:{kg:12,jam:0,suhu:30,kont:10,haz:false,rej:0}};}
+function seedReceipts(){const o=[7.6,8.1,7.9,7.4,8.0,7.7,8.2,7.8,7.5,8.0],rej=[0,0,6,0,0,4,0,0,0,0],ot=[1,1,1,0,1,1,1,1,1,1],dt=[1,1,0,1,1,1,1,1,0,1];
+ return o.map((x,i)=>({kg:60+i*4,rej:rej[i],org:x,ontime:ot[i],data:dt[i]}));}
+function seedLots(){return [
+ {id:'LOT-BSF-1118-A',buyer:'bsf1',produk:'Maggot BSF (segar)',kg:38,ready:true,siap:'2 Des',batch:['BCH-1118-LEL-01'],offered:true,ordered:false},
+ {id:'LOT-KSG-1118-A',buyer:'bsf1',produk:'Kasgot (kompos maggot)',kg:120,ready:true,siap:'2 Des',batch:['BCH-1118-LEL-01'],offered:false,ordered:false},
+ {id:'LOT-SIL-1125-A',buyer:'sil',produk:'Silase ikan',kg:55,ready:true,siap:'1 Des',batch:['BCH-1201-LEL-03'],offered:false,ordered:false},
+ {id:'LOT-KMP-1120-A',buyer:'kmp',produk:'Kompos matang',kg:140,ready:true,siap:'30 Nov',batch:[],offered:false,ordered:false}];}
+function init(){S=S||{};Object.assign(S,{user:null,role:null,loginRole:'sppg',sub:{sppg:'terima',sup:'batch',buy:FOKUS?'jemput':'pesan',bgn:'dasbor',pub:'ringkas'},buyerId:'bsf1',qcId:null,qc:null,qrId:null,
+  gabung:false,sent:false,nm:{masuk:1120,tersaji:1043,ambang:5},dsh:'all',trace:'BCH-1201-LEL-03',po:{},scanIdx:{},newB:{kom:0,asal:1,kg:80,suhu:3,es:50},bd:{kom:3,asal:'Kebun Gunung Anyar',kg:120,nota:'SJ-0202'}});
+  ST=seedStreams();B=seedBatches();R=seedReceipts();ALLOC=[];LOTS=seedLots();KAR=[];CRED=62;RESI_N=0;}
+
+/* ============ logika inti ============ */
+function gate(s,id){const th=id==='kemasan'?20:id==='jelantah'?100:5;return s.haz?{hazard:true,label:'Karantina DLH',cls:'bad'}:s.kont>th?{hazard:false,label:'Perlu pilah ulang',cls:'warn'}:{hazard:false,label:'Lolos gerbang',cls:'good'};}
+function grade(s){return s.haz?'—':(s.kont<=2&&s.jam<=2)?'A':s.kont<=5?'B':'C';}
+function elig(id,s,b){const t=b.type,no=w=>({ok:false,why:w}),ok={ok:true};
+ if(t==='konsumsi')return id==='lebih'?((s.jam<=2&&(s.suhu<=5||s.suhu>=60))?ok:no('lewat 2 jam atau suhu tidak aman')):no('hanya kelebihan masak');
+ if(t==='kaldu')return (id==='persiapan'||id==='ikan')?((s.jam<=4&&s.suhu<=5)?ok:no('tidak dingin atau lebih dari 4 jam')):no('hanya bahan mentah segar');
+ if(t==='silase')return id==='ikan'?((s.jam<=6&&s.suhu<=5)?ok:no('tidak dingin atau lebih dari 6 jam')):no('khusus hasil samping ikan');
+ if(t==='bsf')return ['piring','persiapan','ikan','lebih'].includes(id)?(s.kont<=5?ok:no('kontaminan '+s.kont+'% lebih dari 5%')):no('bukan substrat BSF');
+ if(t==='kompos')return ['piring','persiapan','ikan','lebih'].includes(id)?(s.kont<=15?ok:no('kontaminan '+s.kont+'% lebih dari 15%')):no('bukan bahan organik');
+ if(t==='jelantah')return id==='jelantah'?ok:no('khusus jelantah');
+ if(t==='daurulang')return id==='kemasan'?(s.kont<=20?ok:no('sisa makanan '+s.kont+'% lebih dari 20%')):no('khusus kemasan');
+ return no('-');}
+const cost=b=>COST_KM*b.d*(S.gabung&&b.d>0?.5:1);
+function plan(){const cap={};BUYERS.forEach(b=>cap[b.id]=b.cap);const out=[];
+ ORDER.filter(id=>!FOKUS||CORE.includes(id)).forEach(id=>{const s=ST[id],g=gate(s,id);let rem=s.kg;const lines=[],skip=[];
+  if(g.hazard){out.push({id,g,lines,skip,rem,hazard:true});return}
+  ALLOC.filter(a=>a.stream===id&&a.status==='diserahkan'&&!BUY(a.buyer).inhouse).forEach(a=>{const b=BUY(a.buyer);lines.push({b,q:a.kg,co:a.co,V:b.p*a.kg-a.co,done:true});cap[b.id]-=a.kg;rem-=a.kg;});
+  if(g.label==='Perlu pilah ulang'){out.push({id,g,lines,skip,rem,hazard:false,pilah:true});return}
+  const c=BUYERS.map(b=>({b,e:elig(id,s,b)}));
+  c.filter(x=>!x.e.ok&&x.e.why!=='-'&&!/^(hanya|khusus|bukan)/.test(x.e.why)).forEach(x=>skip.push({b:x.b,why:x.e.why}));
+  const cand=c.filter(x=>x.e.ok).sort((x,y)=>RANK[x.b.type]-RANK[y.b.type]||(y.b.p-x.b.p));
+  for(const x of cand){if(rem<=.001)break;const q=Math.min(rem,cap[x.b.id]);if(q<=.001)continue;const co=cost(x.b);
+   lines.push({b:x.b,q,co,V:x.b.p*q-co});cap[x.b.id]-=q;rem-=q;}
+  out.push({id,g,lines,skip,rem,hazard:false});});
+ return out;}
+const cocok=a=>a.mrv<=AMBANG||a.verif;
+function receiptsAgg(){const kg=R.reduce((a,r)=>a+r.kg,0),rej=R.reduce((a,r)=>a+r.rej,0);
+ const q=R.reduce((a,r)=>a+r.org*r.kg,0)/kg/9*100,ot=R.reduce((a,r)=>a+r.ontime,0)/R.length*100,dt=R.reduce((a,r)=>a+r.data,0)/R.length*100,rr=rej/kg*100;
+ const bonus=Math.min(5,CRED/40),sc=.35*q+.30*Math.max(0,100-rr*4)+.20*ot+.15*dt+bonus;
+ return {q,ot,dt,rr,bonus,sc,status:sc>=80?['Hijau','good']:sc>=65?['Kuning','warn']:['Merah','bad']};}
+function agg(sel){const sh=SHARE[sel],W={},A={};let em=0,val=0,sched=0,cek=0,cekN=0,inKg=BASE.in*sh,inLoc=inKg*BASE.inLocal;
+ ORDER.forEach(k=>{W[k]=BASE.W[k]*sh;A[k]=BASE.A[k]*sh;const r=BASE.route[k];em+=A[k]*EF[r];val+=A[k]*BUY(r==='konsumsi'?'kdn':r==='silase'?'sil':r==='bsf'?'bsf1':r==='jelantah'?'jlt':'kms').p*.85;});
+ let kar=0;
+ if(sel==='all'||sel==='ga1'){ORDER.forEach(k=>{W[k]+=ST[k].kg;if(ST[k].haz)kar+=ST[k].kg});KAR.forEach(x=>kar+=x.kg);
+  ALLOC.forEach(a=>{if(a.status==='diserahkan'){if(cocok(a)){A[a.stream]+=a.weighed;em+=a.weighed*EF[a.type];val+=a.weighed*a.p-a.co}else{cek+=a.weighed;cekN++}}else sched+=a.kg});
+  B.filter(b=>b.status==='diterima'&&b.tgl.startsWith('2 Des')).forEach(b=>{inKg+=b.kg;if(b.jarak<=R_LOCAL)inLoc+=b.kg});}
+ const w=Object.values(W).reduce((a,x)=>a+x,0),a=Object.values(A).reduce((x,y)=>x+y,0);
+ return {W,A,w,a,sched,cek,cekN,em,val,kar,local:inLoc/inKg*100,div:a/w*100};}
+
+/* ============ komponen bersama ============ */
+function qr(seed){let h=2166136261>>>0;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+ const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};const n=25;let r='';
+ const fin=(x,y)=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++){if(i===0||j===0||i===6||j===6||(i>=2&&i<=4&&j>=2&&j<=4))r+=`<rect x="${x+j}" y="${y+i}" width="1" height="1"/>`}};
+ fin(0,0);fin(n-7,0);fin(0,n-7);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8))continue;if(rnd()<.48)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" role="img" aria-label="Contoh QR paspor batch ${esc(seed)}"><rect x="-1" y="-1" width="${n+2}" height="${n+2}" fill="#fff"/><g fill="#111">${r}</g></svg>`;}
+function traceCard(pub){const opts=B.map(b=>`<option value="${b.id}"${b.id===S.trace?' selected':''}>${b.id} · ${esc(b.kom)}</option>`).join('');
+ const b=B.find(x=>x.id===S.trace)||B[0];const evs=b.ev.filter(e=>!pub||e.pub);
+ const loop=b.ev.some(e=>e.a==='loop');
+ return `<div class="card new"><h3>${FOKUS?'Telusuri batch':'Telusuri paspor batch'}</h3><div class="sm muted" style="margin-bottom:8px">${pub?'Pilih ID batch (di aplikasi nyata: pindai QR pada kemasan atau surat jalan).':FOKUS?'Dari pintu dapur sampai pengolah, satu ID batch.':'Dari panen sampai produk sirkular, satu ID batch.'}</div>
+ <select class="full" id="trSel" data-chg="trace">${opts}</select>
+ <div class="row" style="margin:10px 0 8px"><span><b>${esc(b.kom)}</b> <span class="muted sm">${b.kg} kg · ${esc(b.asal)}</span></span>${loop?chip('Siklus tertutup','good'):chip(b.status==='dikirim'?'Di jalan':'Berjalan','')}</div>
+ <div class="tl">${evs.map(e=>`<div class="a-${e.a}"><small>${e.t}</small>${esc(pub&&e.p?e.p:e.x)}</div>`).join('')}</div>
+ ${pub?'<div class="sm muted">Versi publik: hanya status lolos atau tidak dan jenis pengolah. Detail teknis (suhu, skor, nama mitra, berat timbangan rinci) hanya terlihat oleh pengawas.</div>':''}</div>`;}
+function pushEv(batchIds,a,x,pub,p){batchIds.forEach(id=>{const b=B.find(z=>z.id===id);if(b){const e={t:'2 Des '+hm(),a,x,pub:pub?1:0};if(p)e.p=p;b.ev.push(e)}});}
+const PUB_TYPE={konsumsi:'penerima pangan layak konsumsi',kaldu:'dapur untuk diolah ulang',silase:'pengolah silase/pakan',bsf:'kelompok pengolah maggot',kompos:'pengolah kompos',jelantah:'pengumpul jelantah',daurulang:'mitra daur ulang'};
+function batchFor(stream){if(['jelantah','kemasan'].includes(stream))return[];return B.filter(b=>b.status==='diterima'&&b.tgl.startsWith('2 Des')&&(stream==='lebih'||(b.jenis==='ikan'&&['ikan','piring'].includes(stream))||(b.jenis!=='ikan'&&['persiapan','piring'].includes(stream)))).map(b=>b.id);}
+function batchCell(stream,ids){if(['jelantah','kemasan'].includes(stream))return'tidak berlaku';ids=ids||batchFor(stream);return ids.length?ids.join(' | '):'belum ada batch diterima hari ini';}
+let _m=0;function hm(){_m+=7;return String(8+Math.floor(_m/60)).padStart(2,'0')+'.'+String(_m%60).padStart(2,'0')}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2300)}
+
+/* ============ LOGIN ============ */
+function viewLogin(){const r=S.loginRole,a=ACC.find(x=>x.r===r);
+ return `<div class="card"><h2 style="margin-bottom:4px">Masuk ke ResiSisa</h2><div class="muted sm">Pilih peran. Semua peran memakai data yang sama, jadi tindakan di satu peran terlihat di peran lain.</div>
+ <div class="roles">${ROLES.map(x=>`<button type="button" class="role" data-role="${x[0]}" data-act="loginRole" data-v="${x[0]}" aria-selected="${r===x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join('')}</div>
+ <div class="item"><div class="row"><div><b>${a.u}</b><div class="sm muted">${esc(a.n)}</div></div><button class="btn sm" data-act="login" data-v="${r}">Masuk</button></div></div></div>
+ ${FOKUS?`<details class="card" open><summary>Alur demo 5 menit (disarankan)</summary><ol>
+  <li><b>Dapur</b> › Terima › catat bahan yang datang (formulir sudah terisi contoh), ID batch dibuat.</li>
+  <li><b>Dapur</b> › Pilah › timbang tiga aliran organik. Coba aktifkan tanda bahaya.</li>
+  <li><b>Dapur</b> › Bursa › lihat keputusan mesin, lalu kirim permintaan jemput.</li>
+  <li><b>Pengolah</b> › Jemput › konfirmasi dan timbang ulang. Coba isi berat yang selisihnya besar.</li>
+  <li><b>Pengawas</b> › Dasbor naik, lalu Telusur satu ID batch dan unduh Laporan.</li></ol></details>`:`<details class="card" open><summary>Alur demo 6 langkah (disarankan)</summary><ol>
+  <li><b>Pemasok</b> › Batch › terbitkan paspor batch baru.</li>
+  <li><b>Dapur</b> › Terima › periksa batch. Coba isi uji formalin positif.</li>
+  <li><b>Dapur</b> › Pilah › ubah kondisi sisa. Coba aktifkan tanda bahaya atau naikkan kontaminan.</li>
+  <li><b>Dapur</b> › Bursa › lihat keputusan mesin, lalu kirim permintaan jemput.</li>
+  <li><b>Pembeli</b> › Jemput › konfirmasi dan timbang serah terima.</li>
+  <li><b>Pengawas</b> › Dasbor naik, lalu Telusur dan Laporan. <b>Pemasok</b> › Kembali: pesan maggot, siklus tertutup.</li></ol></details>`}
+ <div class="foot"><span class="flag">Prototipe Aplikasi</span><span>Data artifisial. Nama mitra, harga, dan faktor emisi hanya contoh untuk ilustrasi.</span></div>`;}
+
+/* ============ DAPUR SPPG ============ */
+function qcCalc(b){const q=S.qc,v=Object.values(q.org),skor=v.reduce((a,x)=>a+x,0)/v.length,ik=b.jenis==='ikan',is=[];
+ if(ik&&q.formalin==='pos')is.push('Uji formalin positif');if(ik&&q.suhu>5)is.push(`Suhu pusat ${q.suhu} °C lebih dari 5 °C`);if(skor<7)is.push(`Skor organoleptik ${fmt(skor,1)} kurang dari 7`);
+ return {skor,is,ok:!is.length,hazard:ik&&q.formalin==='pos'};}
+function vTerima(){if(FOKUS)return vTerimaFokus();const inb=B.filter(b=>b.status==='dikirim');let h=rhead('Terima bahan','Periksa batch dari KDMP. Paspor dibaca dari QR pada surat jalan.');
+ h+=`<div class="eyebrow">Menunggu pemeriksaan (${inb.length})</div>`;
+ h+=inb.length?`<div class="card">`+inb.map(b=>`<div class="item row"><div><b>${esc(b.kom)}</b> <span class="muted sm">${b.kg} kg</span><div class="sm muted">${b.id} · ${esc(b.asal)} · ${b.jarak} km</div></div><button class="btn sm" data-act="qcPick" data-id="${b.id}">${S.qcId===b.id?'Dipilih':'Periksa'}</button></div>`).join('')+`</div>`:`<div class="note good">Semua batch hari ini sudah diperiksa.</div>`;
+ const b=B.find(x=>x.id===S.qcId);
+ if(b&&S.qc){const c=qcCalc(b),ik=b.jenis==='ikan';
+  h+=`<div class="card new"><h3>QC penerimaan · ${esc(b.kom)}</h3><div class="sm muted">Acuan: SNI 2729 untuk ikan segar, skala 1–9, minimal 7.</div>`+
+   Object.keys(S.qc.org).map(k=>`<div class="rng"><span>${k}</span><input type="range" min="1" max="9" step="0.5" value="${S.qc.org[k]}" data-inp="org" data-k="${k}"><b id="o_${k}">${S.qc.org[k]}</b></div>`).join('')+
+   (ik?`<div class="isi"><span>Suhu pusat ikan (°C)</span><input type="number" step="0.5" value="${S.qc.suhu}" data-chg="qcSuhu"></div><div class="isi"><span>Uji cepat formalin</span>${seg([['neg','Negatif'],['pos','Positif']],S.qc.formalin,'qcForm','bad')}</div>`:'')+
+   `<div class="isi"><span>Tiba tepat waktu</span>${seg([['y','Ya'],['n','Tidak']],S.qc.ontime?'y':'n','qcOt')}</div>
+   <div class="res ${c.ok?'good':c.hazard?'bad':'warn'}"><b>${c.ok?'Diterima':c.hazard?'Ditolak · karantina':'Ditolak karena mutu'} · skor ${fmt(c.skor,1)}</b>${c.ok?`${b.kg} kg masuk menu. Catatan ID batch ${b.id} ditambah.`:c.is.join('; ')+'. '+(c.hazard?'Tidak boleh masuk aliran mana pun, dikarantina sesuai arahan DLH.':'Masuk aliran hasil samping, grade C, dan tercatat di skor pemasok.')}</div>
+   <div style="margin-top:10px"><button class="btn" data-act="qcSave">Catat penerimaan</button></div></div>`;}
+ const done=B.filter(x=>x.status!=='dikirim'&&x.tgl.startsWith('2 Des'));
+ if(done.length)h+=`<div class="eyebrow">Sudah diperiksa hari ini</div><div class="card">`+done.map(x=>`<div class="item row"><span>${esc(x.kom)} <span class="muted sm">${x.id}</span></span>${chip(x.status==='diterima'?'Diterima':'Ditolak',x.status==='diterima'?'good':'bad')}</div>`).join('')+`</div>`;
+ return h;}
+function vPilah(){let h=rhead('Stasiun pilah pintar',FOKUS?'Tiga aliran organik ditimbang, dinilai kontaminan dan kondisinya, lalu diberi grade sebelum dicocokkan. Aliran lain cukup dicatat beratnya.':'Setiap kg sisa ditimbang, dinilai kontaminan dan kondisinya, lalu diberi grade sebelum dicocokkan.');
+ h+=(FOKUS?CORE:ORDER).map(id=>{const s=ST[id],g=gate(s,id),ik=id==='ikan';
+  return `<div class="card"><div class="row top"><div><h3>${SNAME[id]}</h3><div class="sm muted">${SKET[id]}</div></div><div style="text-align:right">${chip(g.label,g.cls)}<div class="sm muted" style="margin-top:3px">Grade ${grade(s)}</div></div></div>
+  <div class="isi"><span>Berat (kg), timbangan IoT</span><span class="stp"><button data-act="stp" data-s="${id}" data-d="-1" aria-label="Kurangi 1 kg">−</button><b style="min-width:42px;text-align:center">${fmt(s.kg,1)}</b><button data-act="stp" data-s="${id}" data-d="1" aria-label="Tambah 1 kg">+</button></span></div>
+  ${id==='jelantah'||id==='kemasan'?'':`<div class="isi"><span>Jam sejak dihasilkan</span><input type="number" step="0.5" min="0" value="${s.jam}" data-chg="stf" data-s="${id}" data-f="jam"></div><div class="isi"><span>Suhu simpan (°C)</span><input type="number" step="1" value="${s.suhu}" data-chg="stf" data-s="${id}" data-f="suhu"></div>`}
+  <div class="isi"><span>${id==='kemasan'?'Sisa makanan di kemasan (%)':'Kontaminan plastik/keras (%)'}</span><span class="stp"><input type="number" step="1" min="0" max="100" value="${s.kont}" data-chg="stf" data-s="${id}" data-f="kont"><button class="btn sm ghost" data-act="scanK" data-s="${id}">Pindai kamera</button></span></div>
+  <div class="isi"><span>${ik?'Uji formalin / bau busuk berat':'Tanda bahaya (kimia, busuk berat)'}</span>${seg([['n','Tidak ada'],['y','Ada']],s.haz?'y':'n','haz','bad')}</div>
+    ${s.rej?`<div class="sm muted">Termasuk ${fmt(s.rej,0)} kg ditolak QC (grade C).</div>`:''}</div>`.replace(/data-act="haz"/g,`data-act="haz" data-s="${id}"`);}).join('');
+ if(FOKUS)h+=`<div class="eyebrow">Dicatat saja, tidak dirutekan mesin</div><div class="card">`+Object.keys(NOTROUTE).map(id=>`<div class="item"><div class="row"><b>${SNAME[id]}</b><span class="stp"><button data-act="stp" data-s="${id}" data-d="-1" aria-label="Kurangi 1 kg">−</button><b style="min-width:42px;text-align:center">${fmt(ST[id].kg,1)}</b><button data-act="stp" data-s="${id}" data-d="1" aria-label="Tambah 1 kg">+</button></span></div><div class="sm muted">${NOTROUTE[id]}</div></div>`).join('')+`</div>`;
+ return h+`<div class="note">Pindai kamera di prototipe ini menghasilkan nilai contoh, bukan analisis gambar sungguhan.</div>`;}
+function vBursa(){const P=plan();let tot=0,div=0,em=0,val=0;P.forEach(p=>{tot+=ST[p.id].kg;p.lines.forEach(l=>{div+=l.q;em+=l.q*EF[l.b.type];val+=l.V})});
+ let h=rhead('Bursa sirkular','Mesin menjalankan gerbang keamanan lebih dulu, lalu hierarki pemanfaatan, lalu nilai bersih setelah ongkos jemput.');
+ h+=`<div class="g2">${kpi('Terserap rencana',fmt(div/tot*100)+'%',fmt(div,1)+' dari '+fmt(tot,1)+' kg')}${kpi('Nilai bersih',rp(val),'harga dikurangi ongkos')}${kpi('Emisi dihindari',fmt(em,1)+' kg','CO₂e, faktor asumsi')}${kpi('Karantina / ditahan',fmt(P.filter(p=>p.hazard||p.pilah).reduce((a,p)=>a+p.rem,0),1)+' kg','tidak masuk jalur mana pun')}</div>
+ <div class="card"><div class="isi"><span>Jemput gabungan dengan SPPG Rungkut 2<br><span class="sm muted">Ongkos per jemput dibagi dua</span></span>${seg([['n','Tidak'],['y','Ya']],S.gabung?'y':'n','gabung')}</div></div>`;
+ h+=P.map(p=>{const s=ST[p.id];return `<div class="card"><div class="row top"><h3>${SNAME[p.id]} · ${fmt(s.kg,1)} kg</h3>${chip(p.g.label,p.g.cls)}</div>`+
+  (p.hazard?`<div class="res bad"><b>Karantina</b>Tanda bahaya terdeteksi. Aliran ini berhenti di gerbang, tidak ada pembeli yang diusulkan.</div>`:
+   p.pilah?p.lines.map(l=>`<div class="alloc"><span><b>${esc(l.b.nama)}</b> <span class="sm muted">· sudah diserahkan</span></span><span><b>${fmt(l.q,1)} kg</b></span></div>`).join('')+`<div class="res warn"><b>Ditahan di dapur, perlu pilah ulang</b>Kontaminan ${fmt(s.kont,0)}% melewati batas gerbang ${p.id==='kemasan'?20:5}%. ${fmt(p.rem,1)} kg tidak ditawarkan ke pengolah mana pun, termasuk kompos. Setelah dipilah ulang, perbarui nilai kontaminan di menu Pilah.</div>`:
+   p.lines.map(l=>`<div class="alloc"><span><b>${esc(l.b.nama)}</b>${l.done?' <span class="sm muted">· sudah diserahkan</span>':''}<br><span class="sm muted">${TYPE_LABEL[l.b.type]} · ${l.b.d} km · ${rp(l.b.p)}/kg</span></span><span style="text-align:right"><b>${fmt(l.q,1)} kg</b><br><span class="sm ${l.V<0?'bad':'muted'}" style="${l.V<0?'color:var(--bad)':''}">${rp(l.V)}</span>${l.V<0?'<br><span class="sm muted">biaya layanan</span>':''}</span></div>`).join('')+
+   (p.rem>.05?`<div class="note warn" style="margin:8px 0 0">${fmt(p.rem,1)} kg belum punya jalur (kapasitas penuh atau syarat belum terpenuhi). TPA hanya sebagai jalan terakhir.</div>`:'')+
+   (p.skip.length?`<details style="margin-top:8px"><summary>Kenapa ${p.skip.length} calon pembeli tidak dipilih</summary>${p.skip.map(x=>`<div class="sm muted" style="margin-top:4px">${esc(x.b.nama)}: ${x.why}</div>`).join('')}</details>`:''))+`</div>`}).join('');
+ if(FOKUS)h+=`<div class="card"><h3>Dicatat, tidak dirutekan mesin</h3>${Object.keys(NOTROUTE).map(id=>`<div class="alloc"><span><b>${SNAME[id]}</b><br><span class="sm muted">${NOTROUTE[id]}</span></span><span><b>${fmt(ST[id].kg,1)} kg</b></span></div>`).join('')}</div>`;
+ const pend=ALLOC.filter(a=>a.status!=='diserahkan').length;
+ h+=`<div class="card new"><button class="btn" data-act="kirimPlan">Kirim permintaan jemput ke pembeli</button> ${S.sent?chip(pend+' permintaan aktif','good'):''}<div class="sm muted" style="margin-top:8px">V = harga × kg − ongkos jemput. Heuristik pilot: hierarki lebih dulu, nilai untuk memilih di dalam tingkat yang sama. Nilai merah berarti ongkos jemput lebih besar dari harga jual; selisihnya dicatat sebagai biaya layanan pengelolaan sisa. Jalur itu tetap dipilih karena manfaatnya lebih tinggi daripada membuang ke TPA, dan biayanya bisa ditekan dengan jemput gabungan. Optimasi penuh menjadi pengembangan.</div></div>`;
+ return h;}
+function vNeraca(){const n=S.nm,L=KAR.reduce((a,x)=>a+x.kg,0)+B.filter(b=>b.status==='ditolak'&&b.tgl.startsWith('2 Des')).reduce((a,b)=>a+b.kg,0),
+ Pp=(ST.persiapan.kg-ST.persiapan.rej)+(ST.ikan.kg-ST.ikan.rej),O=ST.lebih.kg,eps=n.masuk-(n.tersaji+L+Pp+O),pct=eps/n.masuk*100,ok=Math.abs(pct)<=n.ambang;
+ return rhead('Neraca massa dapur','Bahan masuk harus sama dengan yang tersaji, ditolak, terbuang saat persiapan, dan kelebihan masak.')+
+ `<div class="card"><h3>Hari ini · ${SPPG_NAME.ga1}</h3>
+ <div class="isi"><span>Bahan masuk, setara mentah (kg)</span><input type="number" value="${n.masuk}" data-chg="nm" data-f="masuk"></div>
+ <div class="isi"><span>Tersaji, setara mentah (kg)</span><input type="number" value="${n.tersaji}" data-chg="nm" data-f="tersaji"></div>
+ <div class="isi"><span>Ditolak QC dan karantina (kg)</span><b>${fmt(L,1)}</b></div>
+ <div class="isi"><span>Sisa persiapan dan hasil samping (kg)</span><b>${fmt(Pp,1)}</b></div>
+ <div class="isi"><span>Kelebihan masak (kg)</span><b>${fmt(O,1)}</b></div>
+ <div class="isi"><span>Ambang selisih wajar (%)</span><input type="number" step="0.5" value="${n.ambang}" data-chg="nm" data-f="ambang"></div>
+ <div class="res ${ok?'good':'bad'}"><b>ε = ${fmt(eps,1)} kg (${fmt(pct,1)}%) · ${ok?'wajar':'perlu diperiksa'}</b>${ok?'Selisih masih di bawah ambang. Susut masak dan bagian tak dapat dimakan sudah termasuk.':'Selisih melewati ambang. Periksa pencatatan bahan masuk, porsi, atau kemungkinan kebocoran.'}</div></div>
+ <div class="note">Rumus ε = B − (S + L + P + O). Ambang 5% hanya contoh. Nilai sebenarnya ditetapkan dari baseline pilot setelah faktor rendemen THP dan susut masak diukur.</div>`;}
+
+/* ============ PEMASOK ============ */
+function vSupBatch(){const N=S.newB;let h=rhead('Paspor batch','Setiap panen atau tangkapan mendapat ID dan QR yang dibaca dapur saat QC.');
+ h+=`<div class="card new"><h3>Terbitkan batch baru</h3><label class="lb" for="nbK">Komoditas</label><select id="nbK" class="full" data-chg="nb" data-f="kom">${KOM.map((k,i)=>`<option value="${i}"${N.kom==i?' selected':''}>${k[0]}</option>`).join('')}</select>
+ <label class="lb" for="nbA">Asal</label><select id="nbA" class="full" data-chg="nb" data-f="asal">${ASAL.map((k,i)=>`<option value="${i}"${N.asal==i?' selected':''}>${k[0]} (${k[1]} km)</option>`).join('')}</select>
+ <div class="isi"><span>Berat (kg)</span><input type="number" value="${N.kg}" data-chg="nb" data-f="kg"></div>
+ <div class="isi"><span>Suhu pusat (°C), untuk ikan</span><input type="number" step="0.5" value="${N.suhu}" data-chg="nb" data-f="suhu"></div>
+ <div class="isi"><span>Es (kg), untuk ikan</span><input type="number" value="${N.es}" data-chg="nb" data-f="es"></div>
+ <div style="margin-top:8px"><button class="btn" data-act="nbSave">Terbitkan paspor</button></div></div>`;
+ h+=`<div class="eyebrow">Batch saya</div><div class="card">`+B.slice().reverse().map(b=>`<div class="item"><div class="row"><div><b>${esc(b.kom)}</b> <span class="muted sm">${b.kg} kg</span><div class="sm muted">${b.id}</div></div><span>${chip(b.status==='dikirim'?'Dikirim':b.status==='diterima'?'Diterima':'Ditolak',b.status==='dikirim'?'':b.status==='diterima'?'good':'bad')} <button class="btn sm ghost" data-act="qrShow" data-id="${b.id}">QR</button></span></div>${S.qrId===b.id?`<div class="row" style="margin-top:8px;justify-content:flex-start;gap:14px">${qr(b.id)}<div class="sm muted">Visual contoh. Di aplikasi nyata dicetak pada surat jalan dan dipindai dapur.<br>${esc(b.asal)}</div></div>`:''}</div>`).join('')+`</div>`;
+ return h;}
+function vSupSkor(){const a=receiptsAgg();return rhead('Skor pemasok','Dihitung otomatis dari hasil QC dapur, bukan dari penilaian pribadi.')+
+ `<div class="g2">${kpi('Skor',fmt(a.sc,1),'dari 100')}${kpi('Status',chip(a.status[0],a.status[1]),'Hijau ≥ 80, Kuning ≥ 65')}</div>
+ <div class="card"><h3>Komponen skor</h3><div class="bars">${bar('Mutu (35%)',a.q,fmt(a.q,0),'g')}${bar('Tolak (30%)',Math.max(0,100-a.rr*4),fmt(a.rr,1)+'% tolak',a.rr>6?'w':'g')}${bar('Tepat waktu (20%)',a.ot,fmt(a.ot,0)+'%','g')}${bar('Data batch (15%)',a.dt,fmt(a.dt,0)+'%',a.dt<90?'w':'g')}${bar('Bonus sirkular',a.bonus*20,'+'+fmt(a.bonus,1),'g')}</div></div>
+ <div class="card"><h3>Kredit sirkular</h3><div class="sm muted">Setiap kg maggot, silase, atau kompos yang dibeli kembali menambah kredit dan bonus skor, maksimal 5 poin.</div><div style="margin-top:8px"><b style="font:700 22px var(--fh)">${fmt(CRED)} kg</b> <span class="muted sm">dipesan kembali</span></div></div>
+ <div class="note">Bobot dan ambang status adalah usulan. Ditetapkan bersama SPPG dan KDMP saat pilot.</div>`;}
+function vSupKembali(){const L=LOTS.filter(l=>l.offered&&l.ready);return rhead('Produk kembali','Hasil olahan dari sisa yang berasal dari bahan Anda, ditawarkan sebagai pakan atau pupuk.')+
+ (L.length?`<div class="card">`+L.map(l=>`<div class="item"><div class="row"><div><b>${l.produk}</b> <span class="muted sm">${l.kg} kg</span><div class="sm muted">${l.id} · ${esc(BUY(l.buyer).nama)}</div><div class="sm muted">Asal batch: ${l.batch.join(', ')||'campuran'}</div></div>${l.ordered?chip('Dipesan','good'):`<button class="btn sm" data-act="lotOrder" data-id="${l.id}">Pesan kembali</button>`}</div></div>`).join('')+`</div>`:`<div class="note">Belum ada produk yang ditawarkan. Pembeli menawarkan lot dari tab Produk mereka.</div>`)+
+ `<div class="note">Memesan kembali menutup siklus: paspor batch asal akan mencatat bahwa maggot kembali ke pemasok.</div>`;}
+
+/* ============ PEMBELI ============ */
+function vTerimaFokus(){const F=S.bd,done=B.filter(x=>x.tgl.startsWith('2 Des'));
+ let h=rhead('Terima bahan','Catat bahan yang datang. ResiSisa membuat ID batch agar sisa hari ini bisa ditelusuri ke bahan asalnya.');
+ h+=`<div class="card new"><h3>Catat bahan datang</h3><label class="lb" for="bdK">Komoditas</label><select id="bdK" class="full" data-chg="bd" data-f="kom">${KOM.map((k,i)=>`<option value="${i}"${F.kom==i?' selected':''}>${k[0]}</option>`).join('')}</select>
+ <label class="lb" for="bdA">Asal pemasok (dari nota atau surat jalan)</label><input type="text" id="bdA" list="bdAsal" value="${esc(F.asal)}" placeholder="Nama pemasok atau daerah asal" data-chg="bd" data-f="asal"><datalist id="bdAsal">${ASAL.map(k=>`<option value="${k[0]}">`).join('')}</datalist>
+ <label class="lb" for="bdN">Nomor nota atau surat jalan (boleh kosong)</label><input type="text" id="bdN" value="${esc(F.nota)}" data-chg="bd" data-f="nota">
+ <div class="isi"><span>Berat diterima (kg)</span><input type="number" id="bdKg" min="0" step="0.1" value="${F.kg}" data-chg="bd" data-f="kg" aria-label="Berat diterima dalam kg"></div>
+ <div style="margin-top:8px"><button class="btn" data-act="catatBahan">Catat dan buat ID batch</button></div></div>`;
+ h+=`<div class="eyebrow">Dicatat hari ini (${done.length})</div><div class="card">`+done.map(x=>`<div class="item row"><div><b>${esc(x.kom)}</b> <span class="muted sm">${x.kg} kg</span><div class="sm muted">${x.id} · ${esc(x.asal)}</div></div>${chip('ID tercatat','good')}</div>`).join('')+`</div>`;
+ return h+`<div class="note">Pemeriksaan mutu bahan tetap mengikuti SOP dapur. Pengembangan: bila pemasok sudah punya QR di surat jalan, formulir ini terisi otomatis dari pindaian.</div>`;}
+function vBuyHead(){return `<div class="card"><label class="lb" for="bySel" style="margin-top:0">Masuk sebagai</label><select id="bySel" class="full" data-chg="buyer">${BUYER_LOGIN.map(i=>`<option value="${i}"${S.buyerId===i?' selected':''}>${esc(BUY(i).nama)}</option>`).join('')}</select></div>`;}
+const SPEC={bsf:'Substrat bebas plastik dan tulang keras, kontaminan di bawah 5%.',silase:'Hasil samping ikan segar dan dingin, maksimal 6 jam.',kompos:'Bahan organik terpilah, kontaminan di bawah 15%.',jelantah:'Jelantah tanpa air dan tanpa sisa makanan.',daurulang:'Kemasan bersih, sisa makanan di bawah 20%.'};
+function vBuyPesan(){const b=BUY(S.buyerId),mine=ALLOC.filter(a=>a.buyer===b.id).reduce((x,a)=>x+a.kg,0),mult=[.92,1,1.08,.96,.9],days=['Kam','Jum','Sen','Sel','Rab'],base=mine||b.cap*.55,po=S.po[b.id]||0;
+ return rhead('Pesanan dan prakiraan',esc(b.nama))+vBuyHead()+
+ `<div class="g2">${kpi('Kapasitas harian',fmt(b.cap)+' kg','')}${kpi('Harga beli',rp(b.p)+'/kg',b.d+' km dari SPPG')}</div>
+ <div class="card"><h3>Prakiraan pasokan 5 hari ke depan</h3><div class="bars">${days.map((d,i)=>{const v=base*mult[i];return bar(d,v/b.cap*100,fmt(v,0)+' kg',v>b.cap?'w':'')}).join('')}</div><div class="sm muted" style="margin-top:8px">Berasal dari riwayat sisa per porsi dan menu minggu depan. Batang penuh berarti kapasitas ${fmt(b.cap)} kg.</div></div>
+ <div class="card new"><h3>Pesan tetap sisa minggu depan</h3><div class="isi"><span>Jumlah (kg/hari)</span><input type="number" min="0" max="${b.cap}" value="${po}" data-chg="po"></div>${po?`<div class="res good"><b>Pre-order sisa tersimpan</b>${fmt(po)} kg/hari. Dapur melihat ini di Bursa saat mengalokasikan.</div>`:'<div class="sm muted">Kosongkan bila hanya menerima sesuai alokasi harian.</div>'}</div>
+ <div class="card"><h3>Syarat mutu</h3><div class="sm">${SPEC[b.type]}</div></div>`;}
+function vBuyJemput(){const b=BUY(S.buyerId),L=ALLOC.filter(a=>a.buyer===b.id);let h=rhead('Jemput dan serah terima',esc(b.nama))+vBuyHead();
+ h+=L.length?L.map(a=>{const sc=null;return `<div class="card"><div class="row top"><div><h3>${SNAME[a.stream]}</h3><div class="sm muted">Resi ${a.resi} · ${SPPG_NAME.ga1} · ${fmt(a.kg,1)} kg dijadwalkan</div></div>${chip(a.status==='terjadwal'?'Terjadwal':a.status==='dikonfirmasi'?'Dikonfirmasi':'Selesai',a.status==='diserahkan'?'good':a.status==='dikonfirmasi'?'warn':'')}</div>
+  ${a.status==='terjadwal'?`<div style="margin-top:8px"><button class="btn sm" data-act="konfirm" data-id="${a.id}">Konfirmasi jadwal jemput</button></div>`:''}
+  ${a.status==='dikonfirmasi'?`<div class="isi" style="margin-top:6px"><span>Berat ditimbang saat serah terima (kg)</span><input type="number" step="0.1" value="${fmt(a.kg,1).replace(',','.')}" id="w_${a.id}"></div><button class="btn sm" data-act="serah" data-id="${a.id}">Catat serah terima</button>`:''}
+  ${a.status==='diserahkan'?`<div class="res ${a.mrv<=AMBANG?'good':'warn'}"><b>Ditimbang ${fmt(a.weighed,1)} kg · selisih ${fmt(a.mrv,1)}%</b>${a.mrv<=AMBANG?'Cocok dengan timbangan dapur, data layak untuk laporan.':'Selisih melewati '+AMBANG+'%, ditandai untuk pemeriksaan pengawas. Berat ini belum masuk angka dasbor.'}${sc?` Triangulasi: scan piring ${fmt(sc,1)} kg, timbang dapur ${fmt(a.kg,1)} kg.`:''}</div>`:''}</div>`}).join(''):`<div class="note">Belum ada permintaan jemput untuk Anda. Di peran Dapur, buka Bursa lalu kirim permintaan jemput.</div>`;
+ return h;}
+function vBuyProduk(){const b=BUY(S.buyerId),L=LOTS.filter(l=>l.buyer===b.id),ret=['bsf','silase','kompos'].includes(b.type);
+ return rhead('Produk dan lot',esc(b.nama))+vBuyHead()+(L.length?`<div class="card">`+L.map(l=>`<div class="item"><div class="row top"><div><b>${l.produk}</b> <span class="muted sm">${fmt(l.kg,1)} kg</span><div class="sm muted">${l.id}</div><div class="sm muted">${l.ready?'Siap sejak '+l.siap:'Dalam proses, siap ±'+l.siap}</div><div class="sm muted">Asal batch: ${l.batch.join(', ')||'campuran'}</div></div>${FOKUS?chip(l.ready?'Siap':'Dalam proses',l.ready?'good':''):l.ordered?chip('Dipesan pemasok','good'):l.offered?chip('Ditawarkan','warn'):ret&&l.ready?`<button class="btn sm" data-act="lotOffer" data-id="${l.id}">Tawarkan ke pemasok</button>`:chip(ret?'Belum siap':'Ke industri','')}</div></div>`).join('')+`</div>`:`<div class="note">Belum ada lot. Lot terbentuk otomatis setelah serah terima dicatat.</div>`)+
+ `<div class="note">Estimasi hasil: maggot 15% dan kasgot 20% dari berat sisa, silase 85%, kompos 40%. Faktor ini asumsi dan diukur saat pilot.</div>`;}
+
+/* ============ PENGAWAS & PUBLIK ============ */
+function vDasbor(){const a=agg(S.dsh);return rhead('Dasbor sirkular dan karbon',SPPG_NAME[S.dsh]+' · pekan ini')+
+ `<div class="card"><label class="lb" for="dsSel" style="margin-top:0">Lingkup</label><select id="dsSel" class="full" data-chg="dsh">${Object.entries(SPPG_NAME).map(([k,v])=>`<option value="${k}"${S.dsh===k?' selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="g2">${kpi('Diversi aktual',fmt(a.div,1)+'%','dari total sisa dihasilkan')}${kpi('Emisi dihindari',fmt(a.em)+' kg','CO₂e, faktor asumsi')}${FOKUS?(()=>{const d=ALLOC.filter(x=>x.status==='diserahkan'&&!BUY(x.buyer).inhouse),ok=d.filter(x=>x.mrv<=AMBANG).length;return kpi('Timbangan cocok',d.length?fmt(ok/d.length*100,0)+'%':'–',d.length?ok+' dari '+d.length+' serah terima hari ini':'belum ada serah terima hari ini')})():kpi('Pasokan lokal',fmt(a.local,0)+'%','dalam '+R_LOCAL+' km')}${kpi('Nilai dipulihkan',rp(a.val),'bersih ongkos jemput')}</div>
+ ${a.cekN&&(S.dsh==='all'||S.dsh==='ga1')?`<div class="card"><h3>Menunggu pemeriksaan pengawas</h3><div class="sm muted">Selisih timbangan dapur dan pengolah melewati ${AMBANG}%. Berat ini belum masuk angka dasbor sampai diperiksa.</div>${ALLOC.filter(x=>x.status==='diserahkan'&&!cocok(x)).map(x=>`<div class="item row"><span>Resi ${x.resi} · ${esc(x.nama)}<br><span class="sm muted">dapur ${fmt(x.kg,1)} kg · pengolah ${fmt(x.weighed,1)} kg · selisih ${fmt(x.mrv,1)}%</span></span><button class="btn sm ghost" data-act="verif" data-id="${x.id}">Tandai sudah diperiksa</button></div>`).join('')}</div>`:''}
+ ${a.sched?`<div class="note">${fmt(a.sched,1)} kg terjadwal dan menunggu serah terima. Masuk hitungan setelah ditimbang pembeli.</div>`:''}${a.kar?`<div class="note warn">${fmt(a.kar,1)} kg dikarantina sesuai arahan DLH, tidak termasuk diversi.</div>`:''}
+ <div class="card"><h3>Diversi per aliran</h3><div class="bars">${ORDER.map(k=>bar(SNAME[k].replace('Sisa persiapan sayur/buah','Sisa persiapan'),a.A[k]/a.W[k]*100,fmt(a.A[k]/a.W[k]*100,0)+'%',a.A[k]/a.W[k]>.8?'g':a.A[k]/a.W[k]>.6?'w':'b')).join('')}</div></div>
+ ${FOKUS?'':`<div class="card"><h3>Skor pemasok hijau</h3><table class="t"><tbody>${(()=>{const s=receiptsAgg();return [['KDMP Gunung Anyar',s.sc,s.status],['Koperasi Nelayan Kenjeran',72,['Kuning','warn']],['Kelompok Tani Wonorejo',58,['Merah','bad']]].map(r=>`<tr><td>${r[0]}</td><td class="n">${fmt(r[1],1)}</td><td>${chip(r[2][0],r[2][1])}</td></tr>`).join('')})()}</tbody></table></div>`}
+ <div class="card"><details><summary>Parameter asumsi yang dipakai</summary><div class="sm muted" style="margin-top:8px">Faktor emisi dihindari (kg CO₂e/kg): ${Object.entries(EF).map(([k,v])=>TYPE_LABEL[k]+' '+v).join(', ')}. Konsumsi manusia tidak dihitung (konservatif). Ongkos jemput ${rp(COST_KM)}/km. Semua nilai ditetapkan ulang dari baseline pilot.</div></details></div>`;}
+function vLaporan(){const a=agg('ga1');const rows=[['tanggal','sppg','no_resi','id_batch','aliran','kg_dihasilkan','kg_diserahkan','status_timbangan','jalur','pembeli','emisi_dihindari_kgco2e','nilai_rp']];
+ ORDER.forEach(k=>{const al=ALLOC.filter(x=>x.stream===k&&x.status==='diserahkan');if(!al.length)rows.push(['2026-12-02','SPPG Gunung Anyar 1','-',batchCell(k),SNAME[k],ST[k].kg,0,'-',ST[k].haz?'Karantina':gate(ST[k],k).label==='Perlu pilah ulang'?'Ditahan, perlu pilah ulang':(FOKUS&&NOTROUTE[k]?'Dicatat, mitra yang ada':'-'),'-',0,0]);al.forEach(x=>rows.push(['2026-12-02','SPPG Gunung Anyar 1',x.resi||'-',batchCell(k,x.batch),SNAME[k],ST[k].kg,fmt(x.weighed,1).replace(',','.'),x.mrv<=AMBANG?'cocok':x.verif?'diperiksa pengawas':'menunggu pemeriksaan',TYPE_LABEL[x.type],x.nama,cocok(x)?(x.weighed*EF[x.type]).toFixed(1):0,cocok(x)?Math.round(x.weighed*x.p-x.co):0]))});
+ S.csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+ return rhead('Laporan bulanan','Ekspor data: setiap baris membawa nomor resi dan ID batch asal, siap untuk DLH.')+
+ `<div class="card"><div class="row"><div><b>Contoh laporan harian</b><div class="sm muted">${rows.length-1} baris · SPPG Gunung Anyar 1</div></div><span><button class="btn sm" data-act="csvDl">Unduh CSV</button> <button class="btn sm ghost" data-act="csvCp">Salin</button></span></div><pre style="background:var(--surface2);border-radius:8px;padding:10px;overflow:auto;font-size:11.5px;max-height:240px;margin:10px 0 0">${esc(S.csv)}</pre></div>
+ <div class="note">Format kolom adalah contoh. Disesuaikan dengan templat resmi DLH (pelaporan sampah) dan BGN saat pilot.</div>`;}
+function vPubRingkas(){const a=agg('all');return rhead('Transparansi program','Ringkasan terbuka. Skor internal dan rincian anggaran tidak ditampilkan.')+
+ `<div class="g2">${kpi('Sisa dikelola',fmt(a.div,0)+'%','tidak berakhir di TPA')}${kpi('Emisi dihindari',fmt(a.em)+' kg','CO₂e, estimasi')}${kpi('Bahan dari sekitar',fmt(a.local,0)+'%','dalam '+R_LOCAL+' km')}${kpi('Dapur terhubung','3','SPPG di Surabaya')}</div>
+ <div class="card"><h3>Ke mana sisa dapur pergi</h3><div class="sm">Pakan maggot, silase ikan, kompos, daur ulang jelantah dan kemasan. Setiap batch bisa ditelusuri dari tab Telusur.</div></div>`;}
+
+/* ============ router ============ */
+function view(){const r=S.role;if(!S.user)return viewLogin();const t=S.sub[r];
+ const m={sppg:{terima:vTerima,pilah:vPilah,bursa:vBursa,neraca:vNeraca},sup:{batch:vSupBatch,skor:vSupSkor,kembali:vSupKembali},buy:{pesan:vBuyPesan,jemput:vBuyJemput,produk:vBuyProduk},
+  bgn:{dasbor:vDasbor,telusur:()=>rhead('Telusur batch',FOKUS?'Dari bahan masuk dapur sampai sisa diterima dan diolah pengolah.':'Rantai lengkap dari panen sampai produk kembali ke pemasok.')+traceCard(false),laporan:vLaporan},pub:{ringkas:vPubRingkas,telusur:()=>rhead('Telusur batch','Masukkan ID batch dari kemasan atau surat jalan.')+traceCard(true)}};
+ return m[r][t]();}
+function render(keep=true){const v=$('#view'),y=v.scrollTop;$('#app').dataset.r=S.user?S.role:S.loginRole;
+ $('#userbar').innerHTML=`${S.user?`<span class="chip">${esc(ROLES.find(x=>x[0]===S.role)[1])}</span><button class="btn sm ghost" data-act="logout">Keluar</button>`:''}<button class="ic" data-act="theme" aria-label="Ganti tema"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>`;
+ v.innerHTML=view()+(S.user?`<div class="foot"><span class="flag">Prototipe Aplikasi</span><span>Data artifisial untuk ilustrasi.</span></div>`:'');
+ const tb=$('#tabbar');if(S.user){tb.hidden=false;tb.innerHTML=TABS[S.role].map(([k,l])=>`<button class="tb" data-act="tab" data-v="${k}" aria-current="${S.sub[S.role]===k}">${l}</button>`).join('')}else tb.hidden=true;
+ v.scrollTop=keep?y:0;}
+
+/* ============ aksi ============ */
+const ACT={
+ loginRole:d=>{S.loginRole=d.v;render()},
+ login:d=>{S.user=d.v;S.role=d.v;toast('Masuk sebagai '+ROLES.find(x=>x[0]===d.v)[1]);render(false)},
+ logout:()=>{S.user=null;S.role=null;render(false)},
+ theme:()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'},
+ tab:d=>{S.sub[S.role]=d.v;render(false)},
+ qcPick:d=>{const b=B.find(x=>x.id===d.id);S.qcId=d.id;const o={};CRIT[b.jenis].forEach(k=>o[k]=8);S.qc={org:o,suhu:b.suhu??4,formalin:'neg',ontime:true};render()},
+ qcForm:d=>{S.qc.formalin=d.v;render()},qcOt:d=>{S.qc.ontime=d.v==='y';render()},
+ catatBahan:()=>{const F=S.bd,k=KOM[F.kom],kg=Number(F.kg),asal=String(F.asal||'').trim(),nota=String(F.nota||'').trim();
+  if(!asal){toast('Isi asal pemasok');return}if(!(kg>0)){toast('Isi berat lebih dari 0');return}
+  const n=String(B.filter(b=>b.id.startsWith('BCH-1202-')).length+1).padStart(2,'0'),id=`BCH-1202-${k[2]}-${n}`,m=ASAL.find(a=>a[0]===asal),t='2 Des '+hm();
+  B.push({id,kom:k[0],jenis:k[1],asal,jarak:m?m[1]:999,kg,suhu:null,es:0,tgl:t,status:'diterima',data:true,ev:[{t,a:'sppg',x:catatTeks(kg,k[0],asal,nota),pub:1}]});
+  S.trace=id;S.bd={kom:F.kom,asal:'',kg:'',nota:''};toast('ID batch '+id+' dibuat');render()},
+ qcSave:()=>{const b=B.find(x=>x.id===S.qcId),c=qcCalc(b);b.status=c.ok?'diterima':'ditolak';b.qc={skor:c.skor};
+  R.push({kg:b.kg,rej:c.ok?0:b.kg,org:c.skor,ontime:S.qc.ontime?1:0,data:b.data?1:0});
+  b.ev.push({t:'2 Des '+hm(),a:'sppg',x:c.ok?`QC terima SPPG: organoleptik ${fmt(c.skor,1)} dari 9, diterima ${b.kg} kg`:`QC terima SPPG: ditolak (${c.is.join('; ')})`,pub:1,p:c.ok?'Lolos pemeriksaan mutu di dapur SPPG':'Tidak lolos pemeriksaan mutu di dapur SPPG, tidak disajikan'});
+  if(!c.ok){if(c.hazard)KAR.push({kg:b.kg,batch:b.id});else{const k=b.jenis==='ikan'?'ikan':'persiapan';ST[k].kg+=b.kg;ST[k].rej+=b.kg}}
+  S.qcId=null;S.qc=null;S.sent=false;toast(c.ok?'Batch diterima dan dicatat':'Batch ditolak, skor pemasok diperbarui');render()},
+ stp:d=>{const s=ST[d.s];s.kg=Math.max(0,s.kg+Number(d.d));S.sent=false;render()},
+ haz:d=>{ST[d.s].haz=d.v==='y';S.sent=false;render()},
+ scanK:d=>{const l=[0,2,3,6,9,14,22],i=((S.scanIdx[d.s]||0)+1)%l.length;S.scanIdx[d.s]=i;ST[d.s].kont=l[i];toast('Hasil pindai contoh: kontaminan '+l[i]+'%');S.sent=false;render()},
+ gabung:d=>{S.gabung=d.v==='y';render()},
+ kirimPlan:()=>{const P=plan();ALLOC=ALLOC.filter(a=>a.status==='diserahkan'&&!BUY(a.buyer).inhouse);RESI_N=ALLOC.reduce((m,a)=>Math.max(m,+(a.resi||'0').slice(-3)||0),0);let n=0;
+  P.forEach(p=>p.lines.filter(l=>!l.done).forEach(l=>{ALLOC.push({id:'AL'+(++n)+'-'+Date.now()%1e5,resi:'RS-1202-'+String(++RESI_N).padStart(3,'0'),stream:p.id,buyer:l.b.id,type:l.b.type,nama:l.b.nama,kg:l.q,p:l.b.p,co:l.co,status:l.b.inhouse?'diserahkan':'terjadwal',weighed:l.b.inhouse?l.q:0,mrv:0,batch:l.b.inhouse?batchFor(p.id):null})}));
+  S.sent=true;toast(ALLOC.filter(a=>a.status==='terjadwal').length+' permintaan jemput terkirim');render()},
+ nbSave:()=>{const N=S.newB,k=KOM[N.kom],a=ASAL[N.asal];if(!(N.kg>0)){toast('Isi berat lebih dari 0');return}
+  const n=String(B.length+1).padStart(2,'0'),id=`BCH-1202-${k[2]}-${n}`,ik=k[1]==='ikan',ok=!ik||(N.suhu!==''&&N.es>0);
+  B.push({id,kom:k[0],jenis:k[1],asal:a[0],jarak:a[1],kg:N.kg,suhu:ik?N.suhu:null,es:ik?N.es:0,tgl:'2 Des '+hm(),status:'dikirim',data:ok,ev:[{t:'2 Des '+hm(),a:'sup',x:`Panen/tangkap ${N.kg} kg ${k[0].toLowerCase()}${ik?`, es ${N.es} kg`:''}`,pub:1},{t:'2 Des '+hm(),a:'sup',x:`Agregasi KDMP${ik?`, suhu pusat ${N.suhu} °C`:''}, ID batch diterbitkan`}]});
+  S.qrId=id;S.trace=id;toast('Paspor '+id+' diterbitkan. Cek di peran Dapur › Terima');render()},
+ qrShow:d=>{S.qrId=S.qrId===d.id?null:d.id;render()},
+ konfirm:d=>{ALLOC.find(a=>a.id===d.id).status='dikonfirmasi';toast('Jadwal jemput dikonfirmasi');render()},
+ verif:d=>{const a=ALLOC.find(x=>x.id===d.id);a.verif=true;pushEv(a.batch||[],'bgn',`Resi ${a.resi}: selisih ${fmt(a.mrv,1)}% diperiksa pengawas DLH, berat ${fmt(a.weighed,1)} kg diterima untuk laporan`);toast('Resi '+a.resi+' diperiksa, masuk angka dasbor');render()},
+ serah:d=>{const a=ALLOC.find(x=>x.id===d.id),w=parseFloat($('#w_'+d.id).value);if(!(w>0)){toast('Isi berat timbangan');return}
+  a.weighed=w;a.mrv=Math.abs(a.kg-w)/w*100;a.status='diserahkan';const ids=batchFor(a.stream);a.batch=ids;
+  pushEv(ids,'buy',`Resi ${a.resi}: sisa ${SNAME[a.stream].replace(/^Sisa /,"").toLowerCase()} diserahkan ke ${a.nama}, ditimbang ${fmt(w,1)} kg (selisih ${fmt(a.mrv,1)}%)`,1,`Resi ${a.resi}: sisa ${SNAME[a.stream].replace(/^Sisa /,"").toLowerCase()} ${fmt(w,1)} kg diserahkan ke ${PUB_TYPE[a.type]||'mitra pengolah'}`);
+  const mk=(sfx,prod,y,days)=>LOTS.push({id:`LOT-${sfx}-1202-${String.fromCharCode(65+LOTS.length%26)}`,buyer:a.buyer,produk:prod,kg:w*y,ready:false,siap:days,batch:ids,offered:false,ordered:false});
+  if(a.type==='bsf'){mk('BSF','Maggot BSF (proses)',.15,'16 Des');mk('KSG','Kasgot (proses)',.2,'23 Des')}else if(a.type==='silase')mk('SIL','Silase ikan (proses)',.85,'9 Des');else if(a.type==='kompos')mk('KMP','Kompos (proses)',.4,'30 Des');
+  toast('Resi '+a.resi+' tercatat'+(a.mrv>AMBANG?', selisih ditandai':''));render()},
+ lotOffer:d=>{LOTS.find(l=>l.id===d.id).offered=true;toast('Lot ditawarkan ke pemasok');render()},
+ lotOrder:d=>{const l=LOTS.find(x=>x.id===d.id);l.ordered=true;CRED+=l.kg;pushEv(l.batch,'loop',`${l.produk} lot ${l.id} (${fmt(l.kg,0)} kg) dipesan kembali oleh KDMP. Siklus tertutup, kredit sirkular +${fmt(l.kg,0)} kg`,1,`${l.produk.replace(' (proses)','')} hasil olahan sisa batch ini dipesan kembali oleh pemasok. Siklus tertutup`);S.trace=l.batch[0]||S.trace;toast('Dipesan. Lihat siklus tertutup di Telusur');render()},
+ csvDl:()=>{const u=URL.createObjectURL(new Blob([S.csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='laporan_resisisa.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),500)},
+ csvCp:()=>{navigator.clipboard?.writeText(S.csv).then(()=>toast('CSV disalin'),()=>toast('Salin manual dari kotak teks'))}
+};
+const CHG={bd:(v,d)=>{S.bd[d.f]=d.f==='kom'?Number(v):v},
+ stf:(v,d)=>{ST[d.s][d.f]=Math.max(0,parseFloat(v)||0);S.sent=false;render()},
+ qcSuhu:v=>{S.qc.suhu=parseFloat(v)||0;render()},
+ nm:(v,d)=>{S.nm[d.f]=parseFloat(v)||0;render()},
+ nb:(v,d)=>{S.newB[d.f]=['kom','asal'].includes(d.f)?Number(v):(v===''?'':parseFloat(v));render()},
+ buyer:v=>{S.buyerId=v;render()},po:v=>{S.po[S.buyerId]=Math.max(0,Math.min(BUY(S.buyerId).cap,parseFloat(v)||0));toast('Pre-order sisa disimpan');render()},
+ dsh:v=>{S.dsh=v;render()},trace:v=>{S.trace=v;render()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&ACT[t.dataset.act])ACT[t.dataset.act](t.dataset,t)});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-chg]');if(t&&CHG[t.dataset.chg])CHG[t.dataset.chg](t.value,t.dataset)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.inp==='org'){S.qc.org[t.dataset.k]=parseFloat(t.value);const o=document.getElementById('o_'+t.dataset.k);if(o)o.textContent=t.value}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.inp==='org')render()});
+
+init();render(false);
+const sp=$('#splash'),hide=()=>sp.classList.add('out');$('#skip').addEventListener('click',hide);sp.addEventListener('click',hide);setTimeout(hide,2200);
+</script>
+</body></html>
